@@ -42,5 +42,9 @@ build/
 config.properties
 *.log
 
+### Archivos de trabajo y documentos locales ###
+/tmp/
+/output/
+
 ### Mac OS ###
 .DS_Store

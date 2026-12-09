@@ -14,15 +14,6 @@ create table tbl_usuarios (
     id_rol integer not null references cat_roles(id_rol)
 );
 
-create table cat_roles(
-    id_rol integer generated always as identity primary key,
-    descripcion varchar (50) not null
-);
-
-alter table tbl_usurios (
-    add column rol_usuario integer unique not null references cat_rol (id_rol),
-    );
-
 --Tabla de personas
 create table tbl_personas (
     id_persona integer generated always as identity primary key,

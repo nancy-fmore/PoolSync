@@ -14,6 +14,31 @@ import java.util.List;
 
 public class ServicioDAO implements IServicioDAO {
     @Override
+    public List<Servicio> obtenerServicios() {
+        List<Servicio> servicios = new ArrayList<>();
+        String sql = "select id_servicio, nombre, descripcion, precio, estado " +
+                "from tbl_servicios order by nombre";
+        try (Connection connection = Conexion.getConnection()) {
+            if (connection == null) return servicios;
+            try (PreparedStatement statement = connection.prepareStatement(sql);
+                 ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    servicios.add(new Servicio(
+                            resultSet.getInt("id_servicio"),
+                            resultSet.getString("nombre"),
+                            resultSet.getString("descripcion"),
+                            resultSet.getDouble("precio"),
+                            resultSet.getString("estado")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("No se pudieron consultar los servicios: " + e.getMessage());
+        }
+        return servicios;
+    }
+
+    @Override
     public List<Servicio> obtenerServiciosActivos() {
         List<Servicio> servicios = new ArrayList<>();
         String sql = "select id_servicio, nombre, descripcion, precio, estado " +

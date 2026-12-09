@@ -38,3 +38,14 @@ Para una instalación nueva, ejecutar:
 
 ```text
 sql/01_schema.sql
+sql/02_roles_usuarios.sql
+sql/03_datos_demostracion.sql
+```
+
+Los scripts deben ejecutarse en ese orden para crear las tablas, registrar los usuarios y cargar los datos utilizados en la demostración.
+
+## Diagrama entidad-relación
+
+El siguiente diagrama muestra las tablas y relaciones principales de la base de datos de PoolSync.
+
+![Diagrama entidad-relación de PoolSync](documentacion/diagramas/diagrama_entidad_relacion_poolsync.png)

@@ -13,6 +13,8 @@ public interface IServicioDAO {
 
     public void eliminarServicio(int idServicio);
 
+    List<Servicio> obtenerServicios();
+
     List<Servicio> obtenerServiciosActivos();
 
 }

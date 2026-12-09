@@ -190,11 +190,13 @@ public class MenuPrincipal {
             opcion = leerEntero("Opcion: ");
 
             switch (opcion) {
-                case 1 -> servicioDAO.registrarServicio(leerServicio(0));
+                case 1 -> servicioDAO.registrarServicio(leerServicioNuevo());
                 case 2 -> servicioDAO.mostrarServicios();
                 case 3 -> {
-                    Integer id = seleccionarServicio();
-                    if (id != null) servicioDAO.actualizarServicio(leerServicio(id));
+                    Servicio servicio = seleccionarServicioCompleto();
+                    if (servicio != null) {
+                        servicioDAO.actualizarServicio(leerServicioActualizado(servicio));
+                    }
                 }
                 case 4 -> {
                     Integer id = seleccionarServicio();
@@ -206,14 +208,42 @@ public class MenuPrincipal {
         } while (opcion != 0);
     }
 
-    private Servicio leerServicio(int idServicio) {
+    private Servicio leerServicioNuevo() {
         return new Servicio(
-                idServicio,
+                0,
                 leerTexto("Nombre: "),
                 leerTexto("Descripcion: "),
-                leerDouble("Precio: "),
-                leerTexto("Estado: ")
+                leerPrecio("Precio: "),
+                "Activo"
         );
+    }
+
+    private Servicio leerServicioActualizado(Servicio servicio) {
+        System.out.println("Presione Enter para conservar el valor actual.");
+        return new Servicio(
+                servicio.getIdServicio(),
+                leerTextoOpcional("Nombre [" + servicio.getNombre() + "]: ", servicio.getNombre()),
+                leerTextoOpcional("Descripcion [" + servicio.getDescripcion() + "]: ",
+                        servicio.getDescripcion()),
+                leerPrecioOpcional("Precio [" + servicio.getPrecio() + "]: ", servicio.getPrecio()),
+                leerEstadoServicio(servicio.getEstado())
+        );
+    }
+
+    private String leerEstadoServicio(String estadoActual) {
+        while (true) {
+            System.out.println("Estado actual: " + estadoActual);
+            System.out.println("1. Activo");
+            System.out.println("2. Inactivo");
+            System.out.println("0. Conservar estado actual");
+            int opcion = leerEntero("Opcion: ");
+            switch (opcion) {
+                case 1 -> { return "Activo"; }
+                case 2 -> { return "Inactivo"; }
+                case 0 -> { return estadoActual; }
+                default -> System.out.println("Seleccione una opcion entre 0 y 2.");
+            }
+        }
     }
 
     private void menuClientes() {
@@ -561,6 +591,23 @@ public class MenuPrincipal {
         return opcion == 0 ? null : servicios.get(opcion - 1).getIdServicio();
     }
 
+    private Servicio seleccionarServicioCompleto() {
+        List<Servicio> servicios = servicioDAO.obtenerServicios();
+        if (servicios.isEmpty()) {
+            System.out.println("No hay servicios registrados.");
+            return null;
+        }
+        System.out.println("Servicios registrados:");
+        for (int i = 0; i < servicios.size(); i++) {
+            Servicio servicio = servicios.get(i);
+            System.out.printf("%d. %s - $%.2f - %s%n", i + 1, servicio.getNombre(),
+                    servicio.getPrecio(), servicio.getEstado());
+        }
+        System.out.println("0. Cancelar");
+        int opcion = leerOpcionLista(servicios.size());
+        return opcion == 0 ? null : servicios.get(opcion - 1);
+    }
+
     private int leerOpcionLista(int totalOpciones) {
         while (true) {
             int opcion = leerEntero("Seleccione una opcion: ");
@@ -581,6 +628,12 @@ public class MenuPrincipal {
         return valor;
     }
 
+    private String leerTextoOpcional(String mensaje, String valorActual) {
+        System.out.print(mensaje);
+        String valor = scanner.nextLine().trim();
+        return valor.isEmpty() ? valorActual : valor;
+    }
+
     private int leerEntero(String mensaje) {
         while (true) {
             try {
@@ -597,6 +650,29 @@ public class MenuPrincipal {
                 return Double.parseDouble(leerTexto(mensaje));
             } catch (NumberFormatException e) {
                 System.out.println("Ingrese un numero valido.");
+            }
+        }
+    }
+
+    private double leerPrecio(String mensaje) {
+        while (true) {
+            double precio = leerDouble(mensaje);
+            if (precio > 0) return precio;
+            System.out.println("El precio debe ser mayor que cero.");
+        }
+    }
+
+    private double leerPrecioOpcional(String mensaje, double valorActual) {
+        while (true) {
+            System.out.print(mensaje);
+            String valor = scanner.nextLine().trim();
+            if (valor.isEmpty()) return valorActual;
+            try {
+                double precio = Double.parseDouble(valor);
+                if (precio > 0) return precio;
+                System.out.println("El precio debe ser mayor que cero.");
+            } catch (NumberFormatException e) {
+                System.out.println("Ingrese un numero valido o presione Enter para conservar el actual.");
             }
         }
     }
